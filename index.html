@@ -121,6 +121,11 @@ table.t .ref{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var
 table.t .nw{white-space:nowrap}
 table.t small{display:block;color:var(--text-2);font-size:11.5px}
 .late{color:var(--bad);font-weight:600}
+table.t th.sortable{cursor:pointer;user-select:none}
+table.t th.sortable:hover{color:var(--accent)}
+table.t th.sortable .arr{margin-left:5px;font-size:10px;opacity:.45}
+table.t th.sortable.on{color:var(--accent-dark)}
+table.t th.sortable.on .arr{opacity:1}
 /* Forms */
 .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
 .form.c1{grid-template-columns:1fr}
@@ -140,6 +145,8 @@ input[type=checkbox]{width:auto;accent-color:var(--accent)}
 .seg button{border:0;background:transparent;padding:5px 11px;cursor:pointer;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent);color:#fff}
+.seg4{display:flex;width:100%;flex-wrap:nowrap}
+.seg4 button{flex:1 1 auto;min-width:0;padding:8px 4px;font-size:12.5px;letter-spacing:-.2px;white-space:nowrap}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
 .tabs button{border:0;background:none;padding:8px 14px;cursor:pointer;color:var(--text-2);border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:550}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
@@ -234,6 +241,8 @@ dl.info dt{color:var(--text-2)}dl.info dd{margin:0;word-break:break-word}
 .modal .mh h2{margin:0;font-size:16px;font-weight:650}
 .modal .mb{padding:16px 18px;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:var(--surface-2);border-radius:0 0 10px 10px;align-items:center;flex-wrap:wrap}
+.modal.compose{width:min(760px,100%)}
+.modal.compose .mb{grid-template-columns:1fr}
 .modal iframe{width:100%;height:100%;min-height:440px;border:1px solid var(--line);border-radius:6px;background:#fff}
 .pchk{position:relative}.pchk input{position:absolute;top:5px;left:5px;width:18px;height:18px;z-index:2}
 .pchk.off img{opacity:.35}
@@ -370,9 +379,9 @@ const I18N = {
     dropTitle: 'Glisser ici les mails depuis Outlook', dropText: 'La référence [T-0000] dans l’objet est reconnue. Une réponse du destinataire (bouton « Terminé » ou simple réponse) fait passer la tâche à À contrôler. Le mail est rangé dans le dossier de la tâche.', pickMail: 'Choisir un fichier .msg / .eml', dropHere: 'Déposer le mail ici',
     colRef: 'Réf.', colTask: 'Tâche', colWho: 'Destinataire', colDue: 'Échéance', colStatus: 'Statut', colLoc: 'Lieu',
     noTasks: 'Aucune tâche.', firstTask: 'Créer la première tâche', fOpen: 'Ouvertes', fAll: 'Toutes', searchPh: 'Rechercher (réf., titre, lieu, destinataire…)', tasksTotal: '{n} tâche(s) au total',
-    title: 'Titre', location: 'Lieu / zone', due: 'Échéance', note: 'Remarque', photos: 'Photos', takePhoto: '📷 Prendre une photo', pickImages: 'Choisir des images', recipient: 'Destinataire', choose: '— choisir —', otherRecipient: 'Autre destinataire…', name: 'Nom', email: 'E-mail', addToContacts: 'Ajouter aux destinataires', saveSend: 'Enregistrer et envoyer', saveResend: 'Enregistrer et renvoyer', save: 'Enregistrer', cancel: 'Annuler', editTask: 'Modifier {no}', formSub: 'Photo, remarque et destinataire – depuis le chantier ou le bureau', insertSnippet: 'Insérer un texte type…', titlePh: 'p. ex. Fixer le chemin de câbles au plafond', locPh: 'Bâtiment, étage, local', notePh: 'Description, consignes…', language: 'Langue',
+    title: 'Titre', location: 'Lieu / zone', due: 'Échéance', note: 'Remarque', photos: 'Photos', takePhoto: '📷 Prendre une photo', pickImages: 'Choisir des images', recipient: 'Destinataire', choose: '— choisir —', otherRecipient: 'Autre destinataire…', name: 'Nom', email: 'E-mail', addToContacts: 'Ajouter aux destinataires', saveSend: 'Envoyer', saveResend: 'Envoyer', send: 'Envoyer', save: 'Enregistrer', cancel: 'Annuler', editTask: 'Modifier {no}', formSub: 'Photo, remarque et destinataire – depuis le chantier ou le bureau', insertSnippet: 'Insérer un texte type…', titlePh: 'p. ex. Fixer le chemin de câbles au plafond', locPh: 'Bâtiment, étage, local', notePh: 'Description, consignes…', language: 'Langue',
     createdOn: 'créée le', statusClick: 'Statut (cliquer pour changer)', late: 'en retard', inFolder: 'Dans le dossier',
-    sendTitle: 'Envoyer au destinataire', syTitle: 'Synchronisation avec le PC', syLink: 'Relier le dossier', syErrShort: 'Erreur – réessayer', syWaiting: 'En attente', sySynced: 'Synchronisé', syToSend: 'À envoyer', syRecvShort: 'Synchroniser', syUpToDate: 'À jour', syPending: 'Modifications à envoyer', syNChanges: '{n} modification(s)', syNone: 'aucune', syLastSend: 'Dernier envoi au PC', syLastRecv: 'Dernière réception du PC', syPcState: 'état du PC au', syNever: 'jamais', sySendT: 'Envoyer mes modifications au PC', sySendH: 'Choisissez OneDrive dans la liste de partage, puis le dossier du projet › _Daten. Le PC intègre le fichier à la prochaine synchronisation.', sySendB: 'Envoyer', syRecvT: 'Recevoir les tâches du PC', syRecvH: 'Choisissez dans OneDrive le fichier _Daten › sync-mobile.json du projet.', syRecvB: 'Choisir sync-mobile.json', syNothing: 'Rien à envoyer.', syDownloaded: 'Fichier téléchargé : déplacez-le dans OneDrive › projet › _Daten.', syErr: 'Erreur :', syCancelled: 'Envoi annulé.', sySent: '{n} tâche(s) envoyée(s).', syWrongFile: 'ce n’est pas le fichier sync-mobile.json.', syAlready: 'Ce fichier a déjà été reçu : rien de nouveau.', syReceived: 'Reçu du PC : {n} tâche(s) mise(s) à jour.', syPcDone: 'Synchronisé', syPcIn: '{n} tâche(s) reçue(s) du téléphone', syPcMobile: 'fichier pour le téléphone mis à jour', aSend: 'Envoyer la tâche', aReminder: 'Envoyer un rappel', aNotOk: 'Pas en ordre', aReopen: 'Rouvrir la tâche', aDone: 'Marquer comme terminé', k_first: 'Envoi', k_reminder: 'Rappel', k_notok: 'Pas en ordre', k_reopen: 'Réouverture', h_why_reminder: 'rappel', h_why_notok: 'pas en ordre', h_why_reopen: 'tâche rouverte', replyEmail: 'Adresse de retour du bouton « Terminé »', cReplyTo: 'Le bouton renvoie un mail à :', change: 'modifier', tplDoneTitle: 'Mail de retour (bouton « Terminé »)', folderPath: 'Chemin complet du dossier de projet', folderPathHint: 'Le navigateur ne donne pas le chemin complet : copiez-le une fois depuis l’Explorateur Windows (barre d’adresse). Il est mémorisé sur ce PC.', copy: 'Copier', setPath: 'Indiquer le chemin complet', tCopied: 'Chemin copié.', prevTask: 'Tâche précédente', nextTask: 'Tâche suivante', cLeaveEntry: 'Le texte saisi dans « Ajouter au suivi » n’est pas enregistré. Passer quand même à l’autre tâche ?', swipeHint: 'Balayer vers la gauche ou la droite pour passer d’une tâche à l’autre', files: 'Fichiers joints', attachFile: '📎 Joindre un fichier', cAtt: 'Pièces jointes', cAttHint: 'Cochez ce qui doit partir avec le mail. Les ajouts sont aussi enregistrés dans la tâche.', m_att: '{n} pièce(s) jointe(s)', tTooBig: '« {f} » dépasse 20 Mo.', h_filesAdd: '{n} fichier(s) ajouté(s)', attSent: 'Pièces jointes', compose: '✉ Rédiger et envoyer le mail…', cTitle: 'Mail pour {no}', cTo: 'À', cToName: 'Nom du destinataire', cCc: 'Cc (facultatif, séparer par ;)', cSubject: 'Objet', cText: 'Texte du mail', cButton: 'Ajouter le bouton « {btn} »', cPhotos: 'Photos jointes', cNoPhotos: 'Aucune photo.', cResetBtn: '↺ Texte d’origine', cPreview: 'Aperçu', cLang: 'Langue du mail', cSendWith: 'Envoyer avec :', cNeedTo: 'Indiquez l’adresse du destinataire.', showText: 'Voir le mail envoyé', cHintRef: 'La référence {no} reste toujours dans l’objet (nécessaire pour reconnaître la réponse).', sendHint: 'Vous pouvez modifier le destinataire, l’objet, le texte et les pièces jointes (photos, fichiers) avant l’envoi.', sendEml: 'Ouvrir dans Outlook (avec pièces jointes)', sendShare: 'Partager (Outlook, avec pièces jointes)', sendShareD: 'Partager…', sendMailto: 'Mail simple (sans bouton ni pièces jointes)', sendCopy: 'Copier le mail (avec bouton)', h_how_copy: 'copié dans Outlook', tCopy: 'Mail copié. Dans le nouveau mail Outlook, cliquez dans le texte et collez (Ctrl+V). Les photos sont dans le dossier de la tâche.', tCopyFail: 'Copie impossible dans ce navigateur – utilisez « Ouvrir dans Outlook ».', sendFile: 'Fichier .eml', noRecipient: 'Aucun destinataire – modifiez la tâche pour en choisir un.',
+    sendTitle: 'Envoyer au destinataire', sortBy: 'Trier',  syTitle: 'Synchronisation avec le PC', syLink: 'Relier le dossier', syErrShort: 'Erreur – réessayer', syWaiting: 'En attente', sySynced: 'Synchronisé', syToSend: 'À envoyer', syRecvShort: 'Synchroniser', syUpToDate: 'À jour', syPending: 'Modifications à envoyer', syNChanges: '{n} modification(s)', syNone: 'aucune', syLastSend: 'Dernier envoi au PC', syLastRecv: 'Dernière réception du PC', syPcState: 'état du PC au', syNever: 'jamais', sySendT: 'Envoyer mes modifications au PC', sySendH: 'Choisissez OneDrive dans la liste de partage, puis le dossier du projet › _Daten. Le PC intègre le fichier à la prochaine synchronisation.', sySendB: 'Envoyer', syRecvT: 'Recevoir les tâches du PC', syRecvH: 'Choisissez dans OneDrive le fichier _Daten › sync-mobile.json du projet.', syRecvB: 'Choisir sync-mobile.json', syNothing: 'Rien à envoyer.', syDownloaded: 'Fichier téléchargé : déplacez-le dans OneDrive › projet › _Daten.', syErr: 'Erreur :', syCancelled: 'Envoi annulé.', sySent: '{n} tâche(s) envoyée(s).', syWrongFile: 'ce n’est pas le fichier sync-mobile.json.', syAlready: 'Ce fichier a déjà été reçu : rien de nouveau.', syReceived: 'Reçu du PC : {n} tâche(s) mise(s) à jour.', syPcDone: 'Synchronisé', syPcIn: '{n} tâche(s) reçue(s) du téléphone', syPcMobile: 'fichier pour le téléphone mis à jour', aSend: 'Envoyer la tâche', aReminder: 'Envoyer un rappel', aNotOk: 'Pas en ordre', aReopen: 'Rouvrir la tâche', aDone: 'Marquer comme terminé', k_first: 'Envoi', k_reminder: 'Rappel', k_notok: 'Pas en ordre', k_reopen: 'Réouverture', h_why_reminder: 'rappel', h_why_notok: 'pas en ordre', h_why_reopen: 'tâche rouverte', replyEmail: 'Adresse de retour du bouton « Terminé »', cReplyTo: 'Le bouton renvoie un mail à :', change: 'modifier', tplDoneTitle: 'Mail de retour (bouton « Terminé »)', folderPath: 'Chemin complet du dossier de projet', folderPathHint: 'Le navigateur ne donne pas le chemin complet : copiez-le une fois depuis l’Explorateur Windows (barre d’adresse). Il est mémorisé sur ce PC.', copy: 'Copier', setPath: 'Indiquer le chemin complet', tCopied: 'Chemin copié.', prevTask: 'Tâche précédente', nextTask: 'Tâche suivante', cLeaveEntry: 'Le texte saisi dans « Ajouter au suivi » n’est pas enregistré. Passer quand même à l’autre tâche ?', swipeHint: 'Balayer vers la gauche ou la droite pour passer d’une tâche à l’autre', files: 'Fichiers joints', attachFile: '📎 Joindre un fichier', cAtt: 'Pièces jointes', cAttHint: 'Cochez ce qui doit partir avec le mail. Les ajouts sont aussi enregistrés dans la tâche.', m_att: '{n} pièce(s) jointe(s)', tTooBig: '« {f} » dépasse 20 Mo.', h_filesAdd: '{n} fichier(s) ajouté(s)', attSent: 'Pièces jointes', compose: '✉ Rédiger et envoyer le mail…', cTitle: 'Mail pour {no}', cTo: 'À', cToName: 'Nom du destinataire', cCc: 'Cc (facultatif, séparer par ;)', cSubject: 'Objet', cText: 'Texte du mail', cButton: 'Ajouter le bouton « {btn} »', cPhotos: 'Photos jointes', cNoPhotos: 'Aucune photo.', cResetBtn: '↺ Texte d’origine', cPreview: 'Aperçu', cLang: 'Langue du mail', cSendWith: 'Envoyer avec :', cNeedTo: 'Indiquez l’adresse du destinataire.', showText: 'Voir le mail envoyé', cHintRef: 'La référence {no} reste toujours dans l’objet (nécessaire pour reconnaître la réponse).', sendHint: 'Vous pouvez modifier le destinataire, l’objet, le texte et les pièces jointes (photos, fichiers) avant l’envoi.', sendEml: 'Ouvrir dans Outlook (avec pièces jointes)', sendShare: 'Partager (Outlook, avec pièces jointes)', sendShareD: 'Partager…', sendMailto: 'Mail simple (sans bouton ni pièces jointes)', sendCopy: 'Copier le mail (avec bouton)', h_how_copy: 'copié dans Outlook', tCopy: 'Mail copié. Dans le nouveau mail Outlook, cliquez dans le texte et collez (Ctrl+V). Les photos sont dans le dossier de la tâche.', tCopyFail: 'Copie impossible dans ce navigateur – utilisez « Ouvrir dans Outlook ».', sendFile: 'Fichier .eml', noRecipient: 'Aucun destinataire – modifiez la tâche pour en choisir un.',
     addEntry: 'Ajouter au suivi', addEntryPh: 'Notice, commentaire, constat sur place…', add: 'Ajouter', mails: 'Mails', mailsHint: 'Glissez un mail Outlook sur cette fenêtre pour l’ajouter à la tâche.', addMailFile: 'Ajouter un fichier mail', open: 'Ouvrir', history: 'Historique', edit: 'Modifier', del: 'Supprimer', close: 'Fermer', received: 'Reçu', sent: 'Envoyé', savedFlag: 'enregistré',
     setTitle: 'Paramètres', setSub: 'Profil, destinataires, textes, dossier et sauvegarde', profile: 'Profil', project: 'Projet', myName: 'Votre nom (signature)', myEmail: 'Votre e-mail (retours « Terminé ») *', appLang: 'Langue de l’application',
     contacts: 'Destinataires', company: 'Entreprise', mailLang: 'Langue des mails', openCount: 'Ouvertes', remove: 'Retirer', noContacts: 'Aucun destinataire enregistré.',
@@ -395,9 +404,9 @@ const I18N = {
     dropTitle: 'Mails aus Outlook hierher ziehen', dropText: 'Die Referenz [T-0000] im Betreff wird erkannt. Eine Antwort des Empfängers (Schaltfläche «Erledigt» oder einfache Antwort) setzt die Aufgabe auf Zu kontrollieren. Das Mail wird im Ordner der Aufgabe abgelegt.', pickMail: '.msg / .eml-Datei wählen', dropHere: 'Mail hier ablegen',
     colRef: 'Ref.', colTask: 'Aufgabe', colWho: 'Empfänger', colDue: 'Termin', colStatus: 'Status', colLoc: 'Ort',
     noTasks: 'Keine Aufgaben.', firstTask: 'Erste Aufgabe erfassen', fOpen: 'Offen', fAll: 'Alle', searchPh: 'Suchen (Ref., Titel, Ort, Empfänger…)', tasksTotal: '{n} Aufgabe(n) total',
-    title: 'Titel', location: 'Ort / Bereich', due: 'Termin', note: 'Bemerkung', photos: 'Fotos', takePhoto: '📷 Foto aufnehmen', pickImages: 'Bilder wählen', recipient: 'Empfänger', choose: '— wählen —', otherRecipient: 'Anderer Empfänger…', name: 'Name', email: 'E-Mail', addToContacts: 'Zu den Empfängern hinzufügen', saveSend: 'Speichern und senden', saveResend: 'Speichern und erneut senden', save: 'Speichern', cancel: 'Abbrechen', editTask: '{no} bearbeiten', formSub: 'Foto, Bemerkung und Empfänger – auf der Baustelle oder im Büro', insertSnippet: 'Textbaustein einfügen…', titlePh: 'z. B. Kabeltrasse an Decke befestigen', locPh: 'Gebäude, Geschoss, Raum', notePh: 'Beschreibung, Anweisungen…', language: 'Sprache',
+    title: 'Titel', location: 'Ort / Bereich', due: 'Termin', note: 'Bemerkung', photos: 'Fotos', takePhoto: '📷 Foto aufnehmen', pickImages: 'Bilder wählen', recipient: 'Empfänger', choose: '— wählen —', otherRecipient: 'Anderer Empfänger…', name: 'Name', email: 'E-Mail', addToContacts: 'Zu den Empfängern hinzufügen', saveSend: 'Senden', saveResend: 'Senden', send: 'Senden', save: 'Speichern', cancel: 'Abbrechen', editTask: '{no} bearbeiten', formSub: 'Foto, Bemerkung und Empfänger – auf der Baustelle oder im Büro', insertSnippet: 'Textbaustein einfügen…', titlePh: 'z. B. Kabeltrasse an Decke befestigen', locPh: 'Gebäude, Geschoss, Raum', notePh: 'Beschreibung, Anweisungen…', language: 'Sprache',
     createdOn: 'erfasst am', statusClick: 'Status (zum Ändern klicken)', late: 'überfällig', inFolder: 'Im Ordner',
-    sendTitle: 'An Empfänger senden', syTitle: 'Synchronisation mit dem PC', syLink: 'Ordner verbinden', syErrShort: 'Fehler – erneut versuchen', syWaiting: 'Ausstehend', sySynced: 'Synchronisiert', syToSend: 'Zu senden', syRecvShort: 'Synchronisieren', syUpToDate: 'Aktuell', syPending: 'Zu sendende Änderungen', syNChanges: '{n} Änderung(en)', syNone: 'keine', syLastSend: 'Zuletzt an PC gesendet', syLastRecv: 'Zuletzt vom PC erhalten', syPcState: 'Stand PC vom', syNever: 'nie', sySendT: 'Meine Änderungen an den PC senden', sySendH: 'Im Teilen-Menü OneDrive wählen, dann den Projektordner › _Daten. Der PC übernimmt die Datei bei der nächsten Synchronisation.', sySendB: 'Senden', syRecvT: 'Aufgaben vom PC empfangen', syRecvH: 'In OneDrive die Datei _Daten › sync-mobile.json des Projekts wählen.', syRecvB: 'sync-mobile.json wählen', syNothing: 'Nichts zu senden.', syDownloaded: 'Datei heruntergeladen: in OneDrive › Projekt › _Daten verschieben.', syErr: 'Fehler:', syCancelled: 'Senden abgebrochen.', sySent: '{n} Aufgabe(n) gesendet.', syWrongFile: 'das ist nicht die Datei sync-mobile.json.', syAlready: 'Diese Datei wurde bereits empfangen: nichts Neues.', syReceived: 'Vom PC erhalten: {n} Aufgabe(n) aktualisiert.', syPcDone: 'Synchronisiert', syPcIn: '{n} Aufgabe(n) vom Telefon erhalten', syPcMobile: 'Datei für das Telefon aktualisiert', aSend: 'Aufgabe senden', aReminder: 'Erinnerung senden', aNotOk: 'Nicht in Ordnung', aReopen: 'Aufgabe wiedereröffnen', aDone: 'Als erledigt markieren', k_first: 'Versand', k_reminder: 'Erinnerung', k_notok: 'Nicht in Ordnung', k_reopen: 'Wiedereröffnung', h_why_reminder: 'Erinnerung', h_why_notok: 'nicht in Ordnung', h_why_reopen: 'wiedereröffnet', replyEmail: 'Rückmeldeadresse der Schaltfläche «Erledigt»', cReplyTo: 'Die Schaltfläche sendet ein Mail an:', change: 'ändern', tplDoneTitle: 'Rückmeldemail (Schaltfläche «Erledigt»)', folderPath: 'Vollständiger Pfad des Projektordners', folderPathHint: 'Der Browser kennt den vollständigen Pfad nicht: einmal aus der Adresszeile des Windows-Explorers kopieren. Er wird auf diesem PC gespeichert.', copy: 'Kopieren', setPath: 'Vollständigen Pfad angeben', tCopied: 'Pfad kopiert.', prevTask: 'Vorherige Aufgabe', nextTask: 'Nächste Aufgabe', cLeaveEntry: 'Der Text unter «Zum Verlauf hinzufügen» ist nicht gespeichert. Trotzdem zur anderen Aufgabe wechseln?', swipeHint: 'Nach links oder rechts wischen, um zwischen Aufgaben zu wechseln', files: 'Angehängte Dateien', attachFile: '📎 Datei anhängen', cAtt: 'Anhänge', cAttHint: 'Ankreuzen, was mit dem Mail mitgeht. Neue Anhänge werden auch in der Aufgabe gespeichert.', m_att: '{n} Anhang/Anhänge', tTooBig: '«{f}» ist grösser als 20 MB.', h_filesAdd: '{n} Datei(en) hinzugefügt', attSent: 'Anhänge', compose: '✉ Mail verfassen und senden…', cTitle: 'Mail zu {no}', cTo: 'An', cToName: 'Name des Empfängers', cCc: 'Cc (optional, mit ; trennen)', cSubject: 'Betreff', cText: 'Mailtext', cButton: 'Schaltfläche «{btn}» einfügen', cPhotos: 'Angehängte Fotos', cNoPhotos: 'Keine Fotos.', cResetBtn: '↺ Ursprünglicher Text', cPreview: 'Vorschau', cLang: 'Sprache des Mails', cSendWith: 'Senden mit:', cNeedTo: 'Bitte Empfängeradresse angeben.', showText: 'Gesendetes Mail anzeigen', cHintRef: 'Die Referenz {no} bleibt immer im Betreff (nötig, um die Antwort zu erkennen).', sendHint: 'Empfänger, Betreff, Text und Anhänge (Fotos, Dateien) können vor dem Versand angepasst werden.', sendEml: 'In Outlook öffnen (mit Anhängen)', sendShare: 'Teilen (Outlook, mit Anhängen)', sendShareD: 'Teilen…', sendMailto: 'Einfaches Mail (ohne Schaltfläche und Anhänge)', sendCopy: 'Mail kopieren (mit Schaltfläche)', h_how_copy: 'in Outlook kopiert', tCopy: 'Mail kopiert. Im neuen Outlook-Mail in den Text klicken und einfügen (Ctrl+V). Die Fotos sind im Ordner der Aufgabe.', tCopyFail: 'Kopieren in diesem Browser nicht möglich – «In Outlook öffnen» verwenden.', sendFile: '.eml-Datei', noRecipient: 'Kein Empfänger – Aufgabe bearbeiten, um einen zu wählen.',
+    sendTitle: 'An Empfänger senden', sortBy: 'Sortieren',  syTitle: 'Synchronisation mit dem PC', syLink: 'Ordner verbinden', syErrShort: 'Fehler – erneut versuchen', syWaiting: 'Ausstehend', sySynced: 'Synchronisiert', syToSend: 'Zu senden', syRecvShort: 'Synchronisieren', syUpToDate: 'Aktuell', syPending: 'Zu sendende Änderungen', syNChanges: '{n} Änderung(en)', syNone: 'keine', syLastSend: 'Zuletzt an PC gesendet', syLastRecv: 'Zuletzt vom PC erhalten', syPcState: 'Stand PC vom', syNever: 'nie', sySendT: 'Meine Änderungen an den PC senden', sySendH: 'Im Teilen-Menü OneDrive wählen, dann den Projektordner › _Daten. Der PC übernimmt die Datei bei der nächsten Synchronisation.', sySendB: 'Senden', syRecvT: 'Aufgaben vom PC empfangen', syRecvH: 'In OneDrive die Datei _Daten › sync-mobile.json des Projekts wählen.', syRecvB: 'sync-mobile.json wählen', syNothing: 'Nichts zu senden.', syDownloaded: 'Datei heruntergeladen: in OneDrive › Projekt › _Daten verschieben.', syErr: 'Fehler:', syCancelled: 'Senden abgebrochen.', sySent: '{n} Aufgabe(n) gesendet.', syWrongFile: 'das ist nicht die Datei sync-mobile.json.', syAlready: 'Diese Datei wurde bereits empfangen: nichts Neues.', syReceived: 'Vom PC erhalten: {n} Aufgabe(n) aktualisiert.', syPcDone: 'Synchronisiert', syPcIn: '{n} Aufgabe(n) vom Telefon erhalten', syPcMobile: 'Datei für das Telefon aktualisiert', aSend: 'Aufgabe senden', aReminder: 'Erinnerung senden', aNotOk: 'Nicht in Ordnung', aReopen: 'Aufgabe wiedereröffnen', aDone: 'Als erledigt markieren', k_first: 'Versand', k_reminder: 'Erinnerung', k_notok: 'Nicht in Ordnung', k_reopen: 'Wiedereröffnung', h_why_reminder: 'Erinnerung', h_why_notok: 'nicht in Ordnung', h_why_reopen: 'wiedereröffnet', replyEmail: 'Rückmeldeadresse der Schaltfläche «Erledigt»', cReplyTo: 'Die Schaltfläche sendet ein Mail an:', change: 'ändern', tplDoneTitle: 'Rückmeldemail (Schaltfläche «Erledigt»)', folderPath: 'Vollständiger Pfad des Projektordners', folderPathHint: 'Der Browser kennt den vollständigen Pfad nicht: einmal aus der Adresszeile des Windows-Explorers kopieren. Er wird auf diesem PC gespeichert.', copy: 'Kopieren', setPath: 'Vollständigen Pfad angeben', tCopied: 'Pfad kopiert.', prevTask: 'Vorherige Aufgabe', nextTask: 'Nächste Aufgabe', cLeaveEntry: 'Der Text unter «Zum Verlauf hinzufügen» ist nicht gespeichert. Trotzdem zur anderen Aufgabe wechseln?', swipeHint: 'Nach links oder rechts wischen, um zwischen Aufgaben zu wechseln', files: 'Angehängte Dateien', attachFile: '📎 Datei anhängen', cAtt: 'Anhänge', cAttHint: 'Ankreuzen, was mit dem Mail mitgeht. Neue Anhänge werden auch in der Aufgabe gespeichert.', m_att: '{n} Anhang/Anhänge', tTooBig: '«{f}» ist grösser als 20 MB.', h_filesAdd: '{n} Datei(en) hinzugefügt', attSent: 'Anhänge', compose: '✉ Mail verfassen und senden…', cTitle: 'Mail zu {no}', cTo: 'An', cToName: 'Name des Empfängers', cCc: 'Cc (optional, mit ; trennen)', cSubject: 'Betreff', cText: 'Mailtext', cButton: 'Schaltfläche «{btn}» einfügen', cPhotos: 'Angehängte Fotos', cNoPhotos: 'Keine Fotos.', cResetBtn: '↺ Ursprünglicher Text', cPreview: 'Vorschau', cLang: 'Sprache des Mails', cSendWith: 'Senden mit:', cNeedTo: 'Bitte Empfängeradresse angeben.', showText: 'Gesendetes Mail anzeigen', cHintRef: 'Die Referenz {no} bleibt immer im Betreff (nötig, um die Antwort zu erkennen).', sendHint: 'Empfänger, Betreff, Text und Anhänge (Fotos, Dateien) können vor dem Versand angepasst werden.', sendEml: 'In Outlook öffnen (mit Anhängen)', sendShare: 'Teilen (Outlook, mit Anhängen)', sendShareD: 'Teilen…', sendMailto: 'Einfaches Mail (ohne Schaltfläche und Anhänge)', sendCopy: 'Mail kopieren (mit Schaltfläche)', h_how_copy: 'in Outlook kopiert', tCopy: 'Mail kopiert. Im neuen Outlook-Mail in den Text klicken und einfügen (Ctrl+V). Die Fotos sind im Ordner der Aufgabe.', tCopyFail: 'Kopieren in diesem Browser nicht möglich – «In Outlook öffnen» verwenden.', sendFile: '.eml-Datei', noRecipient: 'Kein Empfänger – Aufgabe bearbeiten, um einen zu wählen.',
     addEntry: 'Zum Verlauf hinzufügen', addEntryPh: 'Notiz, Kommentar, Feststellung vor Ort…', add: 'Hinzufügen', mails: 'Mails', mailsHint: 'Ein Outlook-Mail auf dieses Fenster ziehen, um es der Aufgabe zuzuordnen.', addMailFile: 'Mail-Datei hinzufügen', open: 'Öffnen', history: 'Verlauf', edit: 'Bearbeiten', del: 'Löschen', close: 'Schliessen', received: 'Empfangen', sent: 'Gesendet', savedFlag: 'gespeichert',
     setTitle: 'Einstellungen', setSub: 'Profil, Empfänger, Texte, Ordner und Sicherung', profile: 'Profil', project: 'Projekt', myName: 'Ihr Name (Signatur)', myEmail: 'Ihre E-Mail (Rückmeldungen «Erledigt») *', appLang: 'Sprache der App',
     contacts: 'Empfänger', company: 'Firma', mailLang: 'Sprache der Mails', openCount: 'Offen', remove: 'Entfernen', noContacts: 'Keine Empfänger erfasst.',
@@ -741,6 +750,7 @@ async function importPack(file) {
 /* ---------------- e-mails (textes prédéfinis, langue du destinataire) ---------------- */
 function needMyEmail() { if (S.settings.myEmail) return false; toast(tr('tNeedEmail'), tr('navSet'), () => go('settings')); return true; }
 function mailCtx(t) {
+  if (COMPOSE.uid === t.uid && COMPOSE.toOverride) t = { ...t, to: COMPOSE.toOverride };
   const L = COMPOSE.lang || contactLang(t); const tp = { ...TPL_DEFAULT[L], ...(S.settings.tpl[L] || {}) };
   const vars = { ref: t.no, title: t.title, location: t.location || '', due: t.due ? fmtDue(t.due) : '', project: S.settings.project || '', recipient: (t.to && t.to.name) || '', sender: S.settings.myName || '' };
   const m = (k, v) => { let s = I18N[L][k]; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
@@ -928,7 +938,7 @@ let navSeq = [];
 function currentSeq() {
   if (view === 'list') return listFiltered().map((t) => t.uid);
   if (view === 'board') { const pool = q ? listFiltered() : live(); return ORDER.flatMap((st) => pool.filter((t) => t.status === st).sort((a, b) => (a.due || '9').localeCompare(b.due || '9'))).map((t) => t.uid); }
-  if (view === 'dash') { const ctrl = live().filter((t) => t.status === 'controle').sort((a, b) => b.updatedAt - a.updatedAt); const rest = live().filter((t) => t.status !== 'controle').sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8); return [...ctrl, ...rest].map((t) => t.uid); }
+  if (view === 'dash') { const ctrl = live().filter((t) => t.status === 'controle').sort((a, b) => b.updatedAt - a.updatedAt); const rest = live().filter((t) => t.status !== 'controle').sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8); return [...sortTasks(ctrl), ...sortTasks(rest)].map((t) => t.uid); }
   return live().sort((a, b) => b.updatedAt - a.updatedAt).map((t) => t.uid);
 }
 function openTask(uid, keepSeq) {
@@ -966,7 +976,7 @@ function renderChrome() {
   let fs = '';
   if (!dir) fs = '';
   else if (syncState.s === 'perm' || syncState.s === 'err') fs = `<button class="btn sm" data-act="reconnect" title="${esc(syncState.msg)}">${tr('renewFolder')}</button>`;
-  else fs = `<span class="pill" title="${esc(folderPath || dir.name)}"><span class="txt">📁 ${esc(dir.name)}</span></span>`;
+  else fs = `<span class="pill" title="${esc(dir.name)}"><span class="txt">📁 ${esc(dir.name)}</span></span>`;
   $('#fsState').innerHTML = fs;
   let cls, ic = '⟳', txt, badge = 0;
   if (canDir) {
@@ -994,15 +1004,23 @@ function renderMain() {
   if (view === 'board') bindBoard();
 }
 
+let SORT = { key: '', dir: 1 };
+const sortVal = { ref: (t) => +(String(t.no).match(/\d+/) || [0])[0], title: (t) => (t.title || '').toLowerCase(), who: (t) => (t.to ? t.to.name || t.to.email || '' : '\uffff').toLowerCase(), due: (t) => t.due || '9999', status: (t) => ORDER.indexOf(t.status) };
+function sortTasks(arr) {
+  if (!SORT.key) return arr;
+  const f = sortVal[SORT.key];
+  return [...arr].sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * SORT.dir || (sortVal.ref(a) - sortVal.ref(b)); });
+}
+function th(key, label) { const on = SORT.key === key; return `<th class="sortable${on ? ' on' : ''}" data-sort="${key}" title="${tr('sortBy')}">${label}<span class="arr">${on ? (SORT.dir > 0 ? '▲' : '▼') : '↕'}</span></th>`; }
 function table(arr, opts = {}) {
+  arr = sortTasks(arr);
   if (!arr.length) return `<div class="tbl-wrap"><div class="empty"><div class="big">☐</div>${tr('noTasks')}</div></div>`;
   const narrow = window.innerWidth < 800;
-  return `<div class="tbl-wrap"><table class="t"><thead><tr><th>${tr('colRef')}</th><th>${tr('colTask')}</th>${narrow ? '' : `<th>${tr('colWho')}</th>`}<th>${tr('colDue')}</th><th>${tr('colStatus')}</th></tr></thead><tbody>
+  return `<div class="tbl-wrap"><table class="t"><thead><tr>${th('ref', tr('colRef'))}${th('title', tr('colTask'))}${narrow ? '' : th('who', tr('colWho')) + th('due', tr('colDue'))}${th('status', tr('colStatus'))}</tr></thead><tbody>
   ${arr.map((t) => `<tr class="clickable${t.uid === selId ? ' sel' : ''}" data-open="${t.uid}">
     <td class="ref">${esc(t.no)}</td>
-    <td>${esc(t.title)}<small>${esc(t.location || '')}${t.photos.length ? (t.location ? ' · ' : '') + '📷 ' + t.photos.length : ''}${t.mails.some((x) => x.dir === 'in') ? ' · ✉ ' + t.mails.filter((x) => x.dir === 'in').length : ''}${narrow && t.to ? ' · ' + esc(t.to.name || t.to.email) : ''}</small></td>
-    ${narrow ? '' : `<td>${esc(t.to ? t.to.name || t.to.email : '—')}</td>`}
-    <td class="nw ${isLate(t) ? 'late' : ''}">${fmtDue(t.due)}</td>
+    <td>${esc(t.title)}<small>${esc(t.location || '')}${t.photos.length ? (t.location ? ' · ' : '') + '📷 ' + t.photos.length : ''}${t.mails.some((x) => x.dir === 'in') ? ' · ✉ ' + t.mails.filter((x) => x.dir === 'in').length : ''}${narrow && t.to ? ' · ' + esc(t.to.name || t.to.email) : ''}${narrow && t.due ? ` · <span class="${isLate(t) ? 'late' : ''}">◷ ${fmtDue(t.due)}</span>` : ''}</small></td>
+    ${narrow ? '' : `<td>${esc(t.to ? t.to.name || t.to.email : '—')}</td><td class="nw ${isLate(t) ? 'late' : ''}">${fmtDue(t.due)}</td>`}
     <td>${pill(t.status)}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
@@ -1015,7 +1033,6 @@ function vDash() {
   const kpi = (st, cls, d) => `<button type="button" class="card kpi click ${cls}" data-filter="${st}"><div class="l">${stl(st)}</div><div class="v">${c[st]}</div><div class="d">${d || '&nbsp;'}</div></button>`;
   return `
   ${pageHead(tr('navDash'), `${esc(S.settings.project)} · ${new Date().toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`, `<button class="btn primary" data-go="new">${tr('newTask')}</button>`)}
-  ${dir ? `<div class="pathbar"><span>📁</span><span class="pp" title="${esc(folderPath || dir.name)}">${esc(folderPath || dir.name)}</span>${folderPath ? `<button class="btn sm" data-act="copyPath">${tr('copy')}</button>` : `<button class="btn sm" data-go="settings">${tr('setPath')}</button>`}</div>` : ''}
   ${!S.settings.myEmail ? `<div class="banner warn">⚠ <span>${tr('needEmail')}</span><span class="spacer"></span><button class="btn sm" data-go="settings">${tr('navSet')}</button></div>` : ''}
   ${!dir && canDir ? `<div class="banner info">📁 <span>${tr('needFolder')}</span><span class="spacer"></span><button class="btn sm" data-act="pickdir">${tr('chooseFolder')}</button></div>` : ''}
   <div class="grid g4 mb">
@@ -1043,13 +1060,14 @@ function listFiltered() {
   let arr = live();
   if (filter === 'open') arr = arr.filter((t) => t.status !== 'termine'); else if (filter !== 'all') arr = arr.filter((t) => t.status === filter);
   if (q) { const s = q.toLowerCase(); arr = arr.filter((t) => [t.no, t.title, t.location, t.note, t.to && t.to.name, t.to && t.to.email].join(' ').toLowerCase().includes(s)); }
-  return arr.sort((a, b) => b.updatedAt - a.updatedAt);
+  return sortTasks(arr.sort((a, b) => b.updatedAt - a.updatedAt));
 }
 function vList() {
-  const f = [['open', tr('fOpen')], ['all', tr('fAll')], ...ORDER.map((k) => [k, stl(k)])];
+  const phone = window.innerWidth < 800;
+  const f = phone ? ORDER.map((k) => [k, stl(k)]) : [['open', tr('fOpen')], ['all', tr('fAll')], ...ORDER.map((k) => [k, stl(k)])];
   return `
-  ${pageHead(tr('navList'), tr('tasksTotal', { n: live().length }), `<button class="btn" data-act="pickmail">✉ ${tr('pickMail')}</button><button class="btn primary" data-go="new">${tr('newTask')}</button>`)}
-  <div class="row mb"><div class="seg">${f.map(([k, l]) => `<button type="button" class="${filter === k ? 'on' : ''}" data-chip="${k}">${l}</button>`).join('')}</div>
+  ${pageHead(tr('navList'), tr('tasksTotal', { n: live().length }), `${phone ? '' : `<button class="btn" data-act="pickmail">✉ ${tr('pickMail')}</button>`}<button class="btn primary" data-go="new">${tr('newTask')}</button>`)}
+  <div class="row mb"><div class="seg${phone ? ' seg4' : ''}">${f.map(([k, l]) => `<button type="button" class="${filter === k ? 'on' : ''}" data-chip="${k}">${l}</button>`).join('')}</div>
     ${q ? `<span class="pill info">🔍 ${esc(q)} <button class="btn ghost sm" data-act="clearq" style="padding:0 4px">×</button></span>` : ''}</div>
   <div id="listBody">${table(listFiltered())}</div>`;
 }
@@ -1170,31 +1188,35 @@ function openCompose(t, kind = 'first') {
   if (needMyEmail()) return;
   COMPOSE.uid = t.uid; COMPOSE.kind = kind; COMPOSE.lang = contactLang(t); COMPOSE.m = defaultMail(t, kind); renderCompose();
 }
-function closeCompose() { COMPOSE.kind = 'first'; COMPOSE.uid = null; COMPOSE.lang = null; COMPOSE.m = null; $('#mlayer').innerHTML = ''; }
+function closeCompose() { COMPOSE.toOverride = null; COMPOSE.kind = 'first'; COMPOSE.uid = null; COMPOSE.lang = null; COMPOSE.m = null; $('#mlayer').innerHTML = ''; }
 function readCompose() {
   if (!$('#cform2')) return COMPOSE.m;
   const f = $('#cform2'); const fd = new FormData(f);
-  return { toName: String(fd.get('toName') || '').trim(), to: String(fd.get('to') || '').trim(), cc: String(fd.get('cc') || '').trim(), subject: String(fd.get('subject') || ''), text: String(fd.get('text') || ''), button: !!fd.get('button'), att: fd.getAll('att').map(String), kind: COMPOSE.kind || 'first' };
+  const to = String(fd.get('to') || '').trim(); const ct = S.settings.contacts.find((x) => x.email.toLowerCase() === to.toLowerCase());
+  const toName = ct ? ct.name : (COMPOSE.m && COMPOSE.m.to === to ? COMPOSE.m.toName : '');
+  return { toName, to, cc: String(fd.get('cc') || '').trim(), subject: String(fd.get('subject') || ''), text: String(fd.get('text') || ''), button: true, att: fd.getAll('att').map(String), kind: COMPOSE.kind || 'first' };
+}
+function recipientOptions(m) {
+  const cs = [...S.settings.contacts].sort((a, b) => a.name.localeCompare(b.name));
+  let o = `<option value="">${tr('choose')}</option>` + cs.map((x) => `<option value="${esc(x.email)}"${x.email.toLowerCase() === (m.to || '').toLowerCase() ? ' selected' : ''}>${esc(x.name)}${x.company ? ' · ' + esc(x.company) : ''}</option>`).join('');
+  if (m.to && !cs.some((x) => x.email.toLowerCase() === m.to.toLowerCase())) o += `<option value="${esc(m.to)}" selected>${esc(m.toName || m.to)}</option>`;
+  return o;
 }
 function renderCompose() {
   const t = byId(COMPOSE.uid); if (!t) return; const m = COMPOSE.m; const c = mailCtx(t);
   const ph = t.photos.filter((p) => p.data); const fl = (t.files || []).filter((f) => f.data);
-  $('#mlayer').innerHTML = `<div class="movl"><div class="modal" role="dialog" aria-modal="true">
+  $('#mlayer').innerHTML = `<div class="movl"><div class="modal compose" role="dialog" aria-modal="true">
     <div class="mh"><h2>${COMPOSE.kind && COMPOSE.kind !== 'first' ? tr('k_' + COMPOSE.kind) + ' – ' : '✉ '}${tr('cTitle', { no: esc(t.no) })}</h2><span class="muted small ell">${esc(t.title)}</span><button class="btn ghost" data-act="closeCompose" style="margin-left:auto" aria-label="${tr('close')}">✕</button></div>
     <form class="mb" id="cform2" onsubmit="return false">
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
         <div class="form">
-          <label class="fld"><span>${tr('cTo')}</span><input id="cTo" name="to" type="email" multiple value="${esc(m.to)}" list="cContacts"></label>
-          <label class="fld"><span>${tr('cToName')}</span><input name="toName" value="${esc(m.toName)}"></label>
+          <label class="fld full"><span>${tr('cTo')}</span><select id="cTo" name="to">${recipientOptions(m)}</select></label>
           <label class="fld full"><span>${tr('cCc')}</span><input name="cc" value="${esc(m.cc)}"></label>
           <label class="fld full"><span>${tr('cSubject')}</span><input name="subject" value="${esc(m.subject)}"><span class="hint">${esc(tr('cHintRef', { no: t.no }))}</span></label>
         </div>
-        <datalist id="cContacts">${S.settings.contacts.map((x) => `<option value="${esc(x.email)}">${esc(x.name)}</option>`).join('')}</datalist>
         <div class="row"><span class="small muted">${tr('cLang')}</span><div class="seg"><button type="button" data-clang2="fr" class="${COMPOSE.lang === 'fr' ? 'on' : ''}">FR</button><button type="button" data-clang2="de" class="${COMPOSE.lang === 'de' ? 'on' : ''}">DE</button></div><span class="spacer"></span><button type="button" class="btn sm" data-act="resetCompose">${tr('cResetBtn')}</button></div>
         <label class="fld"><span>${tr('cText')}</span><textarea name="text" id="cText" style="min-height:240px">${esc(m.text)}</textarea></label>
         ${snippetSelect('cText')}
-        <label class="check"><input type="checkbox" name="button" ${m.button ? 'checked' : ''}> ${esc(tr('cButton', { btn: c.tp.button }))}</label>
-        <div class="hint small muted">${tr('cReplyTo')} <b>${esc(replyAddr())}</b> · <a href="#" data-go="settings">${tr('change')}</a></div>
         <div class="fld"><span>📎 ${tr('cAtt')} (${(m.att || []).length})</span>
           <span class="hint">${tr('cAttHint')}</span>
           ${ph.length ? `<div class="thumbs">${ph.map((p) => `<label class="thumb pchk${m.att.includes(p.id) ? '' : ' off'}"><input type="checkbox" name="att" value="${p.id}" ${m.att.includes(p.id) ? 'checked' : ''}><img src="${p.data}" alt=""></label>`).join('')}</div>` : ''}
@@ -1206,15 +1228,19 @@ function renderCompose() {
           </div>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="small muted" style="font-weight:550">${tr('cPreview')}</span><iframe id="cPrev" title="${tr('cPreview')}" sandbox=""></iframe></div>
     </form>
-    <div class="mf"><span class="small muted" style="margin-right:auto">${tr('cSendWith')}</span>
-      ${!isTouch ? `<button class="btn primary" data-send="eml">${tr('sendEml')}</button><button class="btn" data-send="copy">${tr('sendCopy')}</button>` : ''}
-      ${navigator.share ? `<button class="btn ${isTouch ? 'primary' : ''}" data-send="share">${isTouch ? tr('sendShare') : tr('sendShareD')}</button>` : ''}
-      <button class="btn" data-send="mailto">${tr('sendMailto')}</button>
-    </div></div></div>`;
-  const upd = () => { COMPOSE.m = readCompose(); $('#cPrev').srcdoc = mailHtml(t, COMPOSE.m); document.querySelectorAll('.pchk,.fsel').forEach((l) => l.classList.toggle('off', !l.querySelector('input').checked)); };
+    <div class="mf"><button class="btn" data-act="closeCompose">${tr('cancel')}</button><button class="btn primary" data-send="auto">✉ ${tr('send')}</button></div></div></div>`;
+  const upd = () => { COMPOSE.m = readCompose(); document.querySelectorAll('.pchk,.fsel').forEach((l) => l.classList.toggle('off', !l.querySelector('input').checked)); };
   $('#cform2').addEventListener('input', upd); $('#cform2').addEventListener('change', upd); upd();
+  $('#cTo').addEventListener('change', () => {
+    const prev = COMPOSE.m; const em = $('#cTo').value; const ct = S.settings.contacts.find((x) => x.email === em);
+    const oldDef = defaultMail(t, COMPOSE.kind);
+    COMPOSE.toOverride = ct ? { name: ct.name, email: ct.email, lang: ct.lang || 'fr' } : null;
+    if (ct) COMPOSE.lang = ct.lang || COMPOSE.lang;
+    const nd = defaultMail(t, COMPOSE.kind); const m = readCompose();
+    COMPOSE.m = { ...m, text: m.text === oldDef.text || m.text === prev.text && prev.text === oldDef.text ? nd.text : m.text, subject: m.subject === oldDef.subject ? nd.subject : m.subject };
+    renderCompose();
+  });
   const addAtt = async (list, asPhoto) => {
     t.files = t.files || [];
     const keepM = readCompose(); const np = [], nf = [];
@@ -1403,8 +1429,7 @@ function vSettings() {
   <div class="grid g2">
     <div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="margin:0">📁 ${tr('folderTitle')}</h3>
       <div class="muted small">${tr('folderSub')}</div>
-      <label class="fld"><span>${tr('folderPath')}</span><input id="folderPathInp" value="${esc(folderPath)}" placeholder="C:\\Users\\…\\OneDrive\\${esc(dir ? dir.name : 'Projet')}"><span class="hint">${tr('folderPathHint')}</span></label>
-      <pre class="tree">${esc(folderPath || (dir ? dir.name : tr('folderTitle')))}\\
+      <pre class="tree">${esc(dir ? dir.name : tr('folderTitle'))}\\
 ├─ _Daten\\parametres.json
 └─ ${TASK_DIR}\\
    └─ T-0001 …\\
@@ -1429,13 +1454,14 @@ async function setLang(l) { LANG = l; await DB.put('meta', l, 'lang'); tplLang =
 
 /* ---------------- événements ---------------- */
 document.addEventListener('click', async (e) => {
-  const el = e.target.closest('[data-go],[data-filter],[data-chip],[data-open],[data-act],[data-st],[data-send],[data-dlmail],[data-rmphoto],[data-rmentry],[data-zoom],[data-dzoom],[data-rmcontact],[data-lang],[data-tpllang],[data-clang2],[data-dlfile],[data-rmentryfile],[data-rmdfile],[data-mailkind]');
+  const el = e.target.closest('[data-go],[data-filter],[data-chip],[data-open],[data-act],[data-st],[data-send],[data-dlmail],[data-rmphoto],[data-rmentry],[data-zoom],[data-dzoom],[data-rmcontact],[data-lang],[data-tpllang],[data-clang2],[data-dlfile],[data-rmentryfile],[data-rmdfile],[data-mailkind],[data-sort]');
   if (!el) return; const d = el.dataset;
   if (d.lang) { setLang(d.lang); return; }
   if (d.tpllang) { tplLang = d.tpllang; renderMain(); return; }
   if (d.go) { e.preventDefault(); if (COMPOSE.uid) closeCompose(); if (selId) { selId = null; $('#layer').innerHTML = ''; } go(d.go); return; }
   if (d.filter) { go('list', { filter: d.filter }); return; }
-  if (d.chip) { filter = d.chip; renderMain(); return; }
+  if (d.sort) { SORT = SORT.key === d.sort ? (SORT.dir > 0 ? { key: d.sort, dir: -1 } : { key: '', dir: 1 }) : { key: d.sort, dir: 1 }; await DB.put('meta', SORT, 'sort'); renderMain(); return; }
+  if (d.chip) { filter = (window.innerWidth < 800 && filter === d.chip) ? 'open' : d.chip; renderMain(); return; }
   if (d.open) { openTask(d.open); return; }
   if (d.rmphoto !== undefined) { draft.photos.splice(+d.rmphoto, 1); drawThumbs(); return; }
   if (d.rmentry !== undefined) { entryPhotos.splice(+d.rmentry, 1); drawEntryThumbs(); return; }
@@ -1444,13 +1470,15 @@ document.addEventListener('click', async (e) => {
   if (d.zoom !== undefined) { lightbox(draft.photos[+d.zoom].data); return; }
   const t = selId ? byId(selId) : null;
   if (d.dzoom && t) { const p = t.photos.find((x) => x.id === d.dzoom); lightbox(p && p.data); return; }
-  if (d.mailkind && t) { if (d.mailkind === 'first' && (!t.to || !t.to.email)) { toast(tr('noRecipient'), null, null, 'bad'); } openCompose(t, d.mailkind); return; }
+  if (d.mailkind && t) { openCompose(t, d.mailkind); return; }
   if (d.send) {
     const ct = byId(COMPOSE.uid); if (!ct) return;
     const m = readCompose(); if (!m) return;
     if (!m.to && d.send !== 'share') { toast(tr('cNeedTo'), null, null, 'bad'); $('#cTo').focus(); return; }
     if (needMyEmail()) return;
-    const r = d.send === 'eml' ? await sendEml(ct, m) : d.send === 'copy' ? await sendCopy(ct, m) : d.send === 'share' ? await sendShare(ct, m) : await sendMailto(ct, m);
+    if (m.to && (!ct.to || !ct.to.email)) { const c2 = S.settings.contacts.find((x) => x.email === m.to); ct.to = { name: m.toName || (c2 && c2.name) || '', email: m.to, lang: (c2 && c2.lang) || COMPOSE.lang || 'fr' }; }
+    const how = d.send === 'auto' ? (isTouch && navigator.share ? 'share' : 'eml') : d.send;
+    const r = how === 'share' ? await sendShare(ct, m) : await sendEml(ct, m);
     if (r !== false) closeCompose();
     return;
   }
@@ -1566,7 +1594,7 @@ async function loadDemo() {
   S.tasks = (await DB.all('tasks')) || [];
   S.tasks.forEach((t) => { t.photos = t.photos || []; t.mails = t.mails || []; t.files = t.files || []; t.history = (t.history || []).map((h) => (h.type ? h : { at: h.at, type: 'legacy', txt: h.txt })); });
   try { dir = (await DB.get('meta', 'dir')) || null; } catch (e) { dir = null; }
-  folderPath = (await DB.get('meta', 'folderPath')) || '';
+  SORT = (await DB.get('meta', 'sort')) || SORT;
   PH = { ...PH, ...((await DB.get('meta', 'phoneSync')) || {}) }; PH.msg = '';
   render(); if (dir) syncNow(false);
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
