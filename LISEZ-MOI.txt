@@ -1,0 +1,60 @@
+SUIVI DES TÂCHES – INSTALLATION SUR ANDROID
+===========================================
+
+Ce dossier contient l'application prête à être publiée :
+  index.html            l'application (identique à suivi-taches.html)
+  manifest.webmanifest  nom et icône de l'app installée
+  sw.js                 fonctionnement sans internet
+  icon-192.png / icon-512.png
+
+Les 5 fichiers doivent rester ensemble dans le même dossier.
+L'application ne contient AUCUNE donnée : les tâches restent sur
+le téléphone et dans votre dossier OneDrive.
+
+
+1. PUBLIER L'APPLICATION (une seule fois, gratuit) – GitHub Pages
+-----------------------------------------------------------------
+ a) Créez un compte sur https://github.com (gratuit).
+ b) « New repository » › nom par ex. « taches » › Public › Create.
+ c) « uploading an existing file » › glissez les 5 fichiers › Commit changes.
+ d) Settings › Pages › Source : « Deploy from a branch »,
+    Branch : main / (root) › Save.
+ e) Après 1 à 2 minutes, l'adresse s'affiche, par exemple :
+    https://VOTRE-NOM.github.io/taches/
+
+ Autre possibilité : serveur web de l'entreprise (adresse en https).
+ Pour une nouvelle version : remplacez index.html de la même façon.
+
+
+2. INSTALLER SUR LE SMARTPHONE ANDROID
+--------------------------------------
+ a) Ouvrez l'adresse ci-dessus dans Chrome.
+ b) Menu ⋮ › « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+ c) L'icône « Tâches » apparaît : l'app s'ouvre en plein écran et
+    fonctionne aussi sans internet.
+ d) Installez aussi l'app OneDrive sur le téléphone (pour la synchronisation).
+
+ Appareil photo : demandé à la première photo – autorisez.
+ Mails : « Partager » ouvre Outlook avec les photos et fichiers joints.
+
+
+3. SYNCHRONISER TÉLÉPHONE ⇄ PC
+------------------------------
+ Le bouton de synchronisation est toujours visible en haut à droite.
+ Sa couleur indique l'état :
+   vert  ✓   tout est à jour
+   orange    des modifications attendent (le chiffre = nombre de tâches)
+   rouge ⚠   erreur (cliquez pour réessayer)
+
+ Sur le PC (Edge ou Chrome, dossier de projet relié) :
+   un clic synchronise immédiatement :
+   - intègre les fichiers envoyés par le téléphone (_Daten › sync-telephone-…)
+   - met à jour _Daten › sync-mobile.json pour le téléphone
+   (le PC le fait aussi automatiquement toutes les quelques minutes)
+
+ Sur le téléphone, un clic ouvre la fenêtre de synchronisation :
+   1. « Envoyer » › OneDrive › dossier du projet › _Daten
+   2. « Choisir sync-mobile.json » › OneDrive › dossier du projet › _Daten
+
+ Les tâches créées sur le téléphone sont numérotées à partir de T-5001,
+ celles du PC à partir de T-0001 : les numéros ne se mélangent jamais.
